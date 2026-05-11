@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>桃花源探险记</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="game-shell">
+      <section id="start-screen" class="start-screen">
+        <div class="start-art" aria-hidden="true">
+          <span class="start-petal start-petal-a"></span>
+          <span class="start-petal start-petal-b"></span>
+          <span class="start-petal start-petal-c"></span>
+          <span class="start-moon"></span>
+        </div>
+        <div class="start-copy">
+          <p class="seal">2D 卡牌冒险</p>
+          <h1>桃花源探险记</h1>
+          <p class="start-lede">
+            构筑卡组，穿过桃林、山洞与迷雾。每一次出牌都会改变归途，每一场遭遇都可能让桃源更近，或更远。
+          </p>
+          <div class="start-actions">
+            <button id="start-game" class="wood-button primary">新开一局</button>
+            <button id="continue-game" class="wood-button">继续存档</button>
+          </div>
+        </div>
+      </section>
+
+      <main id="game-screen" class="game-screen hidden" aria-live="polite">
+        <header class="hud">
+          <div class="chapter-badge">
+            <span id="run-kicker">第 1 步</span>
+            <strong id="run-title">溪行忘路</strong>
+          </div>
+
+          <div class="route-wrap">
+            <div id="route-strip" class="route-strip" aria-label="冒险路线"></div>
+          </div>
+
+          <div class="stats">
+            <button id="toggle-music" class="stat-pill audio-pill" title="开启或关闭音乐">
+              <span>音乐</span><strong id="music-state">关</strong>
+            </button>
+            <button id="open-glossary" class="stat-pill" title="查看术语说明">
+              <span>术语</span><strong>?</strong>
+            </button>
+            <button id="open-deck" class="stat-pill" title="查看牌库">
+              <span>牌库</span><strong id="deck-count">10</strong>
+            </button>
+            <div class="stat-pill">
+              <span>金币</span><strong id="gold-value">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span>遗物</span><strong id="relic-count">0</strong>
+            </div>
+          </div>
+        </header>
+
+        <section id="scene" class="scene card-scene" style="--scene-image: url('assets/images/bg_stream.webp')">
+          <div class="scene-veil"></div>
+          <div id="ambient-layer" class="ambient-layer petals water">
+            <span class="petal p1"></span>
+            <span class="petal p2"></span>
+            <span class="petal p3"></span>
+            <span class="mist m1"></span>
+          </div>
+
+          <div class="encounter-bar">
+            <div>
+              <span id="node-type" class="node-type">普通遭遇</span>
+              <h2 id="encounter-title">溪雾游魂</h2>
+            </div>
+            <button id="abandon-run" class="ghost-button">放弃本局</button>
+          </div>
+
+          <div id="battlefield" class="battlefield">
+            <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+            <article class="combatant player-combatant">
+              <div class="portrait-frame">
+                <img id="player-portrait" src="assets/images/char_fisherman.webp" alt="渔人" />
+              </div>
+              <div class="combatant-card">
+                <div class="name-row">
+                  <strong>渔人</strong>
+                  <span id="player-block" class="block-badge">甲 0</span>
+                </div>
+                <div class="hp-bar" aria-label="玩家生命">
+                  <span id="player-hp-bar"></span>
+                </div>
+                <p id="player-hp-text">70/70</p>
+              </div>
+            </article>
+
+            <section class="center-table">
+              <div id="intent-card" class="intent-card">
+                <span>敌方意图</span>
+                <strong id="intent-text">攻击 6</strong>
+              </div>
+              <div id="combat-log" class="combat-log"></div>
+            </section>
+
+            <article class="combatant enemy-combatant">
+              <div class="portrait-frame">
+                <img id="enemy-portrait" src="assets/images/item_water_ripple.webp" alt="敌人" />
+              </div>
+              <div class="combatant-card">
+                <div class="name-row">
+                  <strong id="enemy-name">溪雾游魂</strong>
+                  <span id="enemy-block" class="block-badge">甲 0</span>
+                </div>
+                <div class="hp-bar enemy" aria-label="敌人生命">
+                  <span id="enemy-hp-bar"></span>
+                </div>
+                <p id="enemy-hp-text">38/38</p>
+                <p id="enemy-status" class="status-line"></p>
+              </div>
+            </article>
+          </div>
+
+          <div id="event-stage" class="event-stage hidden"></div>
+        </section>
+
+        <section class="card-dock" aria-label="手牌区">
+          <div class="resource-row">
+            <div class="orb energy-orb">
+              <span>灵息</span>
+              <strong id="energy-value">3/3</strong>
+            </div>
+            <div class="orb flower-orb">
+              <span>花势</span>
+              <strong id="flower-value">0</strong>
+            </div>
+            <div class="pile-info">
+              <span>抽牌 <strong id="draw-count">0</strong></span>
+              <span>弃牌 <strong id="discard-count">0</strong></span>
+            </div>
+            <button id="end-turn" class="wood-button primary">结束回合</button>
+          </div>
+          <div id="hand" class="hand"></div>
+        </section>
+      </main>
+
+      <aside id="reward-panel" class="side-panel hidden" aria-modal="true" role="dialog">
+        <div class="panel-card reward-card">
+          <p class="panel-kicker">战利品</p>
+          <h2 id="reward-title">选择一张牌加入牌库</h2>
+          <div id="reward-options" class="reward-options"></div>
+          <button id="skip-reward" class="wood-button">跳过奖励</button>
+        </div>
+      </aside>
+
+      <aside id="deck-panel" class="side-panel hidden" aria-modal="true" role="dialog">
+        <div class="panel-card deck-card">
+          <button class="close-button" data-close="deck" aria-label="关闭">×</button>
+          <p class="panel-kicker">当前牌库</p>
+          <h2>构筑一览</h2>
+          <div id="deck-list" class="deck-list"></div>
+        </div>
+      </aside>
+
+      <aside id="glossary-panel" class="side-panel hidden" aria-modal="true" role="dialog">
+        <div class="panel-card glossary-card">
+          <button class="close-button" data-close="glossary" aria-label="关闭">×</button>
+          <p class="panel-kicker">术语说明</p>
+          <h2>牌面关键词</h2>
+          <div id="glossary-list" class="glossary-list"></div>
+        </div>
+      </aside>
+
+      <aside id="ending-panel" class="side-panel hidden" aria-modal="true" role="dialog">
+        <div class="panel-card ending-card">
+          <p class="panel-kicker">本局结算</p>
+          <h2 id="ending-title"></h2>
+          <p id="ending-body"></p>
+          <div class="ending-actions">
+            <button id="restart-game" class="wood-button primary">再来一局</button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="game-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
